@@ -116,6 +116,7 @@ Scripts that talk to a machine take a `cell.json` with the machine address and A
 | MicroDuck walk, our own training job | walks and turns on the preview machine | `specs/2026-11-21-microduck-training-results.md` |
 | MicroDuck dance | passes parity when the host isn't stalling; walker → dancer handover works | `specs/2026-11-21-microduck-dance-results.md` |
 | Gamepad teleop | drives the walker from a web gamepad | `specs/2026-11-22-microduck-teleop-design.md` |
+| MicroDuck in Isaac Sim, asset | PASS: pinned sag and drive, and the free fall, match MuJoCo | `specs/2026-11-23-microduck-isaac-asset-results.md` |
 
 Known follow-ups: one controller per robot (a walker and a dancer can both drive the duck today), and
 the `late_streak` overrun rule, which waits for timing from the real duck.
