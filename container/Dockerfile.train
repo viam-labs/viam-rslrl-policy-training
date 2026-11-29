@@ -21,6 +21,7 @@ ARG TORCH_CUDA=cu130
 ARG TORCH_VERSION=2.14.1
 ARG WARP_VERSION=1.19.0
 ARG MJLAB_REF=6ab9846ea068714678fd0e9f791f898c6b697b20
+ARG RSL_RL_VERSION=6.0.0
 
 # NVIDIA_DRIVER_CAPABILITIES: "graphics" asks the runtime to mount the EGL driver; whether Vertex
 # honours it is unknown, so model.training probes EGL and falls back to OSMesa.
@@ -54,7 +55,8 @@ RUN pip install --index-url "https://download.pytorch.org/whl/${TORCH_CUDA}" "to
         "warp-lang==${WARP_VERSION}" \
         "mjlab @ https://github.com/mujocolab/mjlab/archive/${MJLAB_REF}.tar.gz" \
         "viam-sdk>=0.85" onnxruntime tensorboard \
-    && python3 -c "import torch, mjlab, mujoco_warp, onnxruntime, viam; print('torch', torch.__version__, torch.version.cuda)"
+    && pip install "rsl-rl-lib==${RSL_RL_VERSION}" \
+    && python3 -c "import torch, mjlab, mujoco_warp, onnxruntime, viam; from rsl_rl.algorithms import SAC; print('torch', torch.__version__, torch.version.cuda)"
 
 # Viam's launcher pip-installs the script sdist (setup.py, no pyproject.toml). With build isolation pip
 # would fetch setuptools from PyPI first, so a PyPI hiccup could fail a billed job. Build with the

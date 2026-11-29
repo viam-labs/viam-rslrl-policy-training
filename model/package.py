@@ -26,13 +26,13 @@ METRIC_TAGS = {
     "excess_force_rate": "Episode_Termination/excess_force",
     "timeout_rate": "Episode_Termination/time_out",
     "gripper_hit_rate": "Episode_Termination/gripper_hit",
-    "mean_reward": "Train/mean_reward",
-    "mean_episode_length": "Train/mean_episode_length",
+    "mean_reward": "Training/mean_reward",
+    "mean_episode_length": "Training/mean_episode_length",
     "curriculum_difficulty": "Curriculum/difficulty",
     # Where an iteration's time goes (s): sim stepping vs the PPO update. viam train logs can hang.
-    "collection_time_s": "Perf/collection_time",
-    "learning_time_s": "Perf/learning_time",
-    "steps_per_s": "Perf/total_fps",
+    "collection_time_s": "Performance/collection_time",
+    "learning_time_s": "Performance/learning_time",
+    "steps_per_s": "Performance/steps_per_second",
 }
 MAX_METRIC_POINTS = 100
 

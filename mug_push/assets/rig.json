@@ -1,0 +1,57 @@
+{
+  "measured": false,
+  "mug": {
+    "outer_diameter_m": 0.082,
+    "height_m": 0.095,
+    "wall_m": 0.005,
+    "base_m": 0.008,
+    "mass_kg": 0.322,
+    "handle_width_m": 0.032,
+    "handle_height_m": 0.058,
+    "handle_thickness_m": 0.011,
+    "source": "photos 2026-11-24 (ArUco 30 mm scale); mass from a kitchen scale, 322.4 g (may include a coaster)"
+  },
+  "squares": {
+    "size_m": 0.076,
+    "blue_xy": [
+      0.31,
+      -0.09
+    ],
+    "pink_xy": [
+      0.31,
+      0.09
+    ]
+  },
+  "start_region": {
+    "x": [
+      0.14,
+      0.23
+    ],
+    "y": [
+      -0.1,
+      0.1
+    ]
+  },
+  "workspace": {
+    "x": [
+      0.05,
+      0.45
+    ],
+    "y": [
+      -0.28,
+      0.28
+    ]
+  },
+  "home_deg": [
+    3.1,
+    -43.1,
+    -6.3,
+    90.6,
+    -86.8
+  ],
+  "gripper_real_percent": {
+    "open": null,
+    "closed": null
+  },
+  "layout_source": "estimated from the course's reference photos 2026-11-25 (\u00b115%); home from 02-technical-steps.md; replace with tape measurements"
+}

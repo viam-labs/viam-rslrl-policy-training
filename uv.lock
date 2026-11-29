@@ -12,6 +12,9 @@ resolution-markers = [
     "python_full_version < '3.13' and sys_platform == 'darwin'",
 ]
 
+[manifest]
+overrides = [{ name = "rsl-rl-lib", specifier = "==6.0.0" }]
+
 [[package]]
 name = "absl-py"
 version = "2.5.1"
@@ -1854,7 +1857,7 @@ wheels = [
 
 [[package]]
 name = "rsl-rl-lib"
-version = "5.5.2"
+version = "6.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gitpython" },
@@ -1866,9 +1869,9 @@ dependencies = [
     { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/ce/44a29895a6df8b91f88ad366ba7928e1af61364297a4ea9886c0bb1dd303/rsl_rl_lib-5.5.2.tar.gz", hash = "sha256:5bafde369a794e46378d65a2b67a0887da91189ba8c398419e5d0de76b13f3ff", size = 68898, upload-time = "2026-10-28T15:50:51.944Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ac/22/75b1ccd1cd0269a33410b05c5f0e4ea10be7d81091536d7155f4b8439e07/rsl_rl_lib-6.0.0.tar.gz", hash = "sha256:897bd85901ea947611bc3e3d65f410acb1a7f0a8b9a5e5f9adc6b546ccc5a0db", size = 86605, upload-time = "2026-11-20T16:37:45.277Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/42/5b/7381036e2b6413989341b7301690cf973111816dde9e181fa1af37152315/rsl_rl_lib-5.5.2-py3-none-any.whl", hash = "sha256:559a7707cfe6233b359ff79e28eaddd4751d8350bd9a0bc62f36c1507f44e7d8", size = 100676, upload-time = "2026-10-28T15:50:50.566Z" },
+    { url = "https://files.pythonhosted.org/packages/00/bf/3ae0152b9b80cd2944bc6f51b687e6f0a3f6ff31dd3db5c56c4b8e6e9e6a/rsl_rl_lib-6.0.0-py3-none-any.whl", hash = "sha256:7d7c19830fa8481470f8969f056548238d4c1217f09ff74493f1becabf2c969b", size = 122393, upload-time = "2026-11-20T16:37:43.904Z" },
 ]
 
 [[package]]

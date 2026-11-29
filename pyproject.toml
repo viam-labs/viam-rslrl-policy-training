@@ -27,3 +27,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv]
+# The pilot needs RSL-RL 6.0's SAC; mjlab 6ab9846 pins 5.5.2. This branch only: main stays on 5.5.2.
+override-dependencies = ["rsl-rl-lib==6.0.0"]
