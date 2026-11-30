@@ -73,3 +73,15 @@ Bug: the eval hit the job deadline (cap ~650 s, below the 15-min cap) and skippe
 Task 9 (commits 3971457, c8d69de, 6bb95fd) runs the sweep in priority order (difficulty 1.0 at every checkpoint, then each checkpoint's training difficulty, then the rest lowest first) and reports time to 80% as "not measured" when a skipped point could change it. The final whole-branch review added (77a4e0b): `--job_limit_min` defaults to 130, so a job submitted without it can't overrun the cap and lose its upload; compare.py refuses SAC runs with different SAC settings (`sac_settings`); compare.py skips `tmp/`; one eval-cap constant. 149 tests pass, 1 skipped.
 Budget stands: 130-min jobs (110 min training), so the session cap is 13 A100-hours (3 paired jobs × 2 A100s × 130 min).
 Open: the reordered sweep hasn't run on GPU. In the gate job a final eval plus four difficulty-1.0 points (~60-100 s each) is ~630 s against a ~650 s cap, so time to 80% may often come out "not measured". Check `meta.final_s` and the sweep's `eval_s` on the first Phase 3 job; if still tight, use the spec's fallback (one env per difficulty, reseeded). Also open: the final eval itself has no cap; safe with 110/130, unsafe if that gap shrinks.
+
+### 2026-11-30 · Phase 3 · Worked well
+Session 20261130-1009 (first real overnight session): three paired jobs, seeds 1-3, all completed at 126 min each (under the 130-min cap). Jobs 6b0d91acf2c3c03b9f34d0a6 (s1), 6b0d91aee7ec164caa39595a (s2), 6b0db188c9ed2edbcf9cf4aa (s3). Every eval.json present, error null, ONNX parity passes. This closes the open item in the 2026-11-29 Phase 2 gate entry: the reordered sweep ran on GPU and compare.py's JSON shows `"not_measured": 0` for both PPO and SAC time to 80%. No retries, no refusals, no cancellations. compare.py verdict: "PPO better (final success ranges don't overlap: 89–92% vs 3–59%)".
+
+### 2026-11-30 · Phase 3 · Lesson
+Budget leaves no room for the retry. `bin/exp status` at the end: "A100-hours: settled 12.70, reserved 0.00, cap 13". Each paired job reserves ~4.33 A100-h (reserved 8.67 for two jobs at start), so after three jobs a retry can't fit under the 13 A100-h cap. budget.toml's "1 retry per seed" can't be used in practice if all three jobs run to the time limit. It didn't matter this session because nothing failed.
+
+### 2026-11-30 · Phase 3 · Lesson
+The agent added extra shell pieces to allowed commands in the final wake. First compare.py call had `; echo "exit=$?"` on the end and the permission mode denied it. The bare allowed form `python3 -I scripts/compare.py <3 folders> --json -` then ran. The agent also ran `git log -1 --format=%h` (read-only, but not on the allowed command list). Lesson: run allowed commands exactly as written, with nothing extra.
+
+### 2026-11-30 · Phase 3 · Lesson
+Inaccurate source (minor): the PROGRAM's report format says to paste compare.py's table "including its 'Runs left out' list". When no run is left out, compare.py prints no such list (JSON `"refused": []`). The report says "Runs left out: none" under the table so it's clear nothing was dropped.
