@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -129,7 +130,7 @@ def test_pair_ignores_the_gpu_limit():
     assert a.algo == "pair" and a.gpus == 2
 
 
-def _train(tmp_path, monkeypatch, argv, raises=None):
+def _train(tmp_path, monkeypatch, argv, raises=None, raises_eval=False, probe=False):
     """train() on CPU with the heavy calls stubbed; returns the run dict given to write_package and what run_sac saw."""
     import mug_push.sac
     import mug_push.train as T
@@ -147,10 +148,19 @@ def _train(tmp_path, monkeypatch, argv, raises=None):
     monkeypatch.setattr(T, "_run", fake)
     monkeypatch.setattr(mug_push.sac, "run_sac", fake)
     monkeypatch.setattr(T, "write_package", lambda out, log_dir, p, name, run: seen.update(run=run))
+    import mug_push.eval as E
+
+    def fake_eval(out, log_dir, run, device, **kw):
+        seen["eval"] = run
+        seen["cap_s"] = kw.get("cap_s")
+        if raises_eval:
+            raise RuntimeError("eval broke")
+
+    monkeypatch.setattr(E, "evaluate_run", fake_eval)
     a = parse_args(["--model_output_directory=" + str(tmp_path), "--num_envs=16", "--max_iterations=10",
                     "--fail_fast_iters=100", "--seed=7", *argv])
     a.gl = {"backend": None}
-    T.train(a)
+    T.train(a, probe=probe)
     return seen
 
 
@@ -174,3 +184,32 @@ def test_train_records_ppo_run(tmp_path, monkeypatch):
     run = _train(tmp_path, monkeypatch, ["--algo=ppo"])["run"]
     assert run["algo"] == "ppo" and "sac" not in run and run["max_iterations"] == 10
     assert run["steps_per_iteration"] == 24
+
+
+def test_train_evaluates_after_writing_the_package(tmp_path, monkeypatch):
+    seen = _train(tmp_path, monkeypatch, ["--algo=sac"])
+    assert seen["eval"] is seen["run"] and seen["run"]["train_start_unix"] > 0
+
+
+def test_an_eval_error_keeps_the_package_and_is_recorded(tmp_path, monkeypatch):
+    seen = _train(tmp_path, monkeypatch, [], raises_eval=True)
+    assert "run" in seen  # the package was written
+    err = json.loads((tmp_path / "eval.json").read_text())["meta"]["error"]
+    assert "eval broke" in err
+
+
+def test_job_limit_flag():
+    assert parse_args(["--model_output_directory=/o", "--job_limit_min=130"]).job_limit_min == 130
+    with pytest.raises(SystemExit):
+        parse_args(["--model_output_directory=/o", "--job_limit_min=-1"])
+
+
+def test_eval_cap_follows_the_job_deadline(tmp_path, monkeypatch):
+    assert parse_args(["--model_output_directory=/o"]).job_limit_min == 130  # no flag: still respects a 130-min job
+    assert 0 < _train(tmp_path, monkeypatch, [])["cap_s"] <= 900  # the 130-min deadline is far off at test start
+    assert _train(tmp_path, monkeypatch, ["--job_limit_min=1"])["cap_s"] == 0  # 60 s limit < 300 s margin
+    assert 0 < _train(tmp_path, monkeypatch, ["--job_limit_min=10"])["cap_s"] <= 300
+
+
+def test_probe_skips_the_eval(tmp_path, monkeypatch):
+    assert "eval" not in _train(tmp_path, monkeypatch, ["--mode=probe"], probe=True)

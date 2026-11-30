@@ -22,6 +22,7 @@ from model.harness import VideoUploader, select_gl, device, unquote
 
 logger = logging.getLogger("mug-push")
 TAGS = ["mug-push"]
+PACKAGING_MARGIN_S = 300  # s kept free after eval for the platform to collect and upload the package
 UPLOAD_JOIN_TIMEOUT = 60.0  # s to wait for the uploader thread at the end of training
 
 
@@ -47,6 +48,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="pair: one PPO and one SAC run side by side, one GPU each (mug_push.pair)")
     p.add_argument("--time_limit_min", type=lambda s: float(unquote(s)), default=0,
                    help="stop and package the run after this many minutes of training (0: no limit)")
+    p.add_argument("--job_limit_min", type=lambda s: float(unquote(s)), default=130,
+                   help="the Viam job's time limit in minutes; eval stops in time to package (0: unknown)")
     p.add_argument("--sac_network", type=unquote, choices=("pposize", "mlp", "residual"), default="pposize",
                    help="SAC only. pposize: MLP (256,128,64); mlp: MLP (256,256,256); residual: RSL-RL's ResidualMLP")
     p.add_argument("--sac_num_updates", type=lambda s: int(unquote(s)), default=8, help="SAC only: 1-64")
@@ -54,6 +57,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--sac_lr", type=lambda s: float(unquote(s)), default=3e-4,
                    help="SAC only: actor and critic learning rate, 1e-5-1e-2")
     a = p.parse_args(argv)
+    a.job_start = time.time()  # the job's clock starts here, before imports, env build and training
+    if a.job_limit_min < 0:
+        p.error("--job_limit_min must be >= 0")
     if a.algo == "pair" and a.mode != "train":
         p.error("--algo=pair trains; probe each algorithm on its own")
     if a.algo != "ppo" and a.resume_from:
@@ -225,12 +231,15 @@ def train(a: argparse.Namespace, probe: bool = False) -> dict:
         run = {"algo": a.algo, "seed": a.seed, "num_envs": env_cfg.scene.num_envs,
                "steps_per_iteration": steps, "max_iterations": iterations,
                "last_iteration": max(saved, default=None), "train_s": train_s,
+               "train_start_unix": round(t0, 1),
                "time_limit_min": 0 if probe else a.time_limit_min,
                "stopped": "time_limit" if stopped else "max_iterations"}
         if a.algo == "sac":
             run["sac"] = {"network": a.sac_network, "num_updates": a.sac_num_updates,
                           "batch_size": a.sac_batch_size, "lr": a.sac_lr}
         write_package(out, log_dir, p, a.run_name, run)
+        if not probe:
+            _write_eval(out, log_dir, run, a.job_start, a.job_limit_min)
     finally:
         uploader.stop.set()
         if video:
@@ -240,6 +249,30 @@ def train(a: argparse.Namespace, probe: bool = False) -> dict:
         shutil.copytree(log_dir.parent, out / "tmp" / "logs", dirs_exist_ok=True)
     return {"seconds": round(time.time() - t0, 1), "iterations": iterations,
             "num_envs": env_cfg.scene.num_envs}
+
+
+def _write_eval(out: Path, log_dir: Path, run: dict, job_start: float, job_limit_min: float) -> None:
+    """Judge the run after the training clock stopped (mug_push.eval). The package is already written;
+    an eval error is recorded in eval.json, never raised."""
+    import gc
+
+    try:
+        import torch
+
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()  # training's env and replay buffer are gone; give eval the memory
+        from mug_push import eval as E
+
+        cap_s = E.EVAL_CAP_S
+        if job_limit_min > 0:  # a job killed at its limit uploads nothing: stop the sweep in time to package
+            cap_s = min(cap_s, job_start + job_limit_min * 60 - PACKAGING_MARGIN_S - time.time())
+        cap_s = max(cap_s, 0.0)  # the final eval always runs; cap 0 skips and lists the whole sweep
+        E.evaluate_run(out, log_dir, run, device(), cap_s=cap_s)
+    except Exception:
+        err = traceback.format_exc()[-4000:]
+        logger.error("eval failed:\n%s", err)
+        (out / "eval.json").write_text(json.dumps({"meta": {"error": err}}, indent=2) + "\n")
 
 
 def _stop_at_limit(run) -> bool:

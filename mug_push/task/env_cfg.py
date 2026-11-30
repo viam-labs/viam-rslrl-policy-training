@@ -51,7 +51,7 @@ class TaskParams:
     action_scale: float = float(np.deg2rad(3.0))  # rad per unit action per policy step (60°/s at 20 Hz)
     hook_depth: float = 0.055  # m below the rim the reach reward aims at: 4 cm up, below the mug's CoM (v4's
     # 2 cm hooked the rim and dragged the mug over by its top)
-    difficulty_init: float = 0.0  # curriculum start (play/eval always run at 1)
+    difficulty_init: float = 0.0  # curriculum start (play defaults to 1.0; eval sets it with play_difficulty)
     easy_start: float = 0.05  # m from the target center the mug starts at difficulty 0
     hold_s: float = 1.0
     still_m: float = 0.003  # success: the mug drifts less than this over the hold (G2: < 1 mm per 0.3 s poll)
@@ -78,7 +78,7 @@ def _mug_spec() -> mujoco.MjSpec:
     return spec
 
 
-def mug_push_env_cfg(p: TaskParams = TaskParams(), play: bool = False) -> ManagerBasedRlEnvCfg:
+def mug_push_env_cfg(p: TaskParams = TaskParams(), play: bool = False, play_difficulty: float = 1.0) -> ManagerBasedRlEnvCfg:
     rig = load_rig()
     home = dict(zip(ARM_JOINTS, np.deg2rad(rig.home_deg).tolist()))
     pd = asdict(p) | {
@@ -88,7 +88,7 @@ def mug_push_env_cfg(p: TaskParams = TaskParams(), play: bool = False) -> Manage
         "mug_inner_r": rig.mug.outer_diameter / 2 - rig.mug.wall,
     }
     if play:
-        pd["difficulty_init"] = 1.0
+        pd["difficulty_init"] = play_difficulty  # eval runs at a fixed difficulty (curriculum off)
     lag = (p.action_delay_steps[0] * p.decimation, p.action_delay_steps[1] * p.decimation)
     robot = EntityCfg(
         spec_fn=_robot_spec,
