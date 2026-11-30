@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the main checkout's pilot code (PILOT_HOME, set by bin/session), never a worktree's own copy.
+here="${PILOT_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
+exec "${PILOT_PYTHON:-python3}" -I "$here/pilot/session.py" "$@"

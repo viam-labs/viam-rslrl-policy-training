@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.viam.pilot-watchdog</string>
+  <key>ProgramArguments</key>
+  <array><string>__REPO__/bin/watchdog</string></array>
+  <key>StartInterval</key><integer>900</integer>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>__PATH__</string></dict>
+  <key>StandardOutPath</key><string>__HOME__/.exp/watchdog.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/.exp/watchdog.log</string>
+</dict>
+</plist>
