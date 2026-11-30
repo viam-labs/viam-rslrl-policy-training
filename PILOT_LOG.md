@@ -82,3 +82,6 @@ The first flag check with the pinned wake flags returned "Credit balance is too 
 
 ### 2026-11-30 · Phase 3 · Lesson
 Reviews caught bugs that would have cost real jobs before any GPU time: `final` firing on a stale poll or while a just-submitted job was unlisted (the watchdog would then cancel it as "session ended"), a STOP file the watchdog recreated forever after any over-cap session, a cap check with no room for the overrun grace, a `~` path the guard never expanded (the dry-run gate could not have passed), and wakes inheriting the user's hooks and plugins. The dry run's agent also noted: allowed commands must be bare (`cmd; echo $?` is refused), and the fixture's eval.json predates `time_to_80_measured`, so compare.py shows "not reached" there; v15 jobs write the field.
+
+### 2026-11-30 · Phase 3 · Worked well — setup complete
+Org API key `pilot-loop-unattended` (DevRelDemos) created and added as viam CLI profile `pilot`; the key never reached the terminal or transcript (parsed from a 0600 temp file, then deleted). `viam --profile pilot train list` works. Watchdog launchd job `com.viam.pilot-watchdog` installed (900 s); a manual pass exits 0, cancels nothing, writes no STOP. Lesson: Viam API keys carry full write access to the org; the guard and watchdog are what scope it, not the key.
