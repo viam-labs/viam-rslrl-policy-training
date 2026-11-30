@@ -27,7 +27,7 @@ name, sid = event["name"], field("Session")
 notes, report = Path(field("Notes file")), Path(field("Report path"))
 call = {"argv": argv, "prompt_in_argv": prompt in argv, "partial": "partly handled" in prompt, "name": name, "cwd": os.getcwd(), "dry": os.environ.get("EXP_DRY_RUN"),
         "home": os.environ.get("PILOT_HOME"),
-        "claude_env": [k for k in os.environ if k == "CLAUDECODE" or k.startswith("CLAUDE_CODE_")], "settings": json.loads(Path(settings).read_text())}
+        "claude_env": [k for k in os.environ if k in ("CLAUDECODE", "ANTHROPIC_API_KEY") or k.startswith("CLAUDE_CODE_")], "settings": json.loads(Path(settings).read_text())}
 with open(d / "claude_calls.jsonl", "a") as f:
     f.write(json.dumps(call) + "\\n")
 ctl = json.loads((d / "ctl.json").read_text()) if (d / "ctl.json").exists() else {}
@@ -163,6 +163,7 @@ def test_real_session_settings_and_env(s, monkeypatch):
     monkeypatch.setenv("EXP_DRY_RUN", "1")  # a stray value must not leak into a real session
     monkeypatch.setenv("CLAUDECODE", "1")
     monkeypatch.setenv("CLAUDE_CODE_ENTRYPOINT", "cli")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
     assert s.run("resume", SID).returncode == 0
     calls = s.calls()
     assert [c["name"] for c in calls] == ["start", "final"]

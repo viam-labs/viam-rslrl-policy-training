@@ -306,7 +306,9 @@ def resume(a):
     if s.get("pid") not in (None, os.getpid(), os.getppid()) and alive(s["pid"]):
         die(f"refused: supervisor pid {s['pid']} is still running")
     core.write_session({**s, "pid": os.getpid()})
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE" and not k.startswith("CLAUDE_CODE_")}
+    # wakes use the Claude subscription sign-in: drop an inherited API key (and nested-session vars)
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("CLAUDECODE", "ANTHROPIC_API_KEY") and not k.startswith("CLAUDE_CODE_")}
     env["PILOT_HOME"] = str(PILOT_HOME)
     env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
     env.pop("EXP_DRY_RUN", None)  # real sessions must not carry it (the guard rejects other values)
