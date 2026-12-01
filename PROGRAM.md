@@ -16,7 +16,7 @@ Find out whether SAC or PPO learns the mug-push task better. Each session runs t
 
 | Limit | Value |
 | --- | --- |
-| A100-hours per session | 13 |
+| A100-hours per session | 17.5 |
 | Jobs at once | 2 |
 | Launch window | 4.5 hours from session start |
 | Retries | 1 per seed |
