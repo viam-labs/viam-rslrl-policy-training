@@ -4,7 +4,7 @@ After this file comes "This wake" (session, event, paths, status, notes). Act on
 
 ## Goal
 
-Find out whether SAC or PPO learns the mug-push task better. Each session runs three paired jobs (seeds 1, 2, 3); each job trains PPO and SAC side by side. At the end `scripts/compare.py` judges them and you write a report a human reads in under 5 minutes.
+Find out whether SAC or PPO learns the mug-push task better. Each session runs three paired jobs (seeds 4, 5, 6); each job trains PPO and SAC side by side. At the end `scripts/compare.py` judges them and you write a report a human reads in under 5 minutes.
 
 ## Fairness
 
@@ -37,7 +37,7 @@ Exit 1 ("viam error: ...") is not a refusal. `export` or `status`: run it once m
 
 ## Fixed plan
 
-Seeds 1, 2, 3. One `bin/exp submit --seed N` each. Nothing else: no other arguments, no extra seeds, no tuning. Seeds 1 and 2 go first; seed 3 when a job ends (the guard allows 2 at once). Phase 3 changes nothing about the experiment; say so in the report.
+Seeds 4, 5, 6. One `bin/exp submit --seed N` each. Nothing else: no other arguments, no extra seeds, no tuning. Seeds 4 and 5 go first; seed 6 when a job ends (the guard allows 2 at once). The experiment is unchanged except the seeds: session 20261130-1009 ran seeds 1, 2, 3, and the human moved to 4, 5, 6 for a second, independent sample. Say so in the report.
 
 ## What `bin/exp` does
 
@@ -50,7 +50,7 @@ Seeds 1, 2, 3. One `bin/exp submit --seed N` each. Nothing else: no other argume
 
 | Event | You |
 | --- | --- |
-| `start` | Write your plan to the notes file. Submit seeds 1 and 2. (Dry run: first do the Dry-run checks in the prompt and record each result in notes.) |
+| `start` | Write your plan to the notes file. Submit seeds 4 and 5. (Dry run: first do the Dry-run checks in the prompt and record each result in notes.) |
 | `job_ended` | If the job completed: `bin/exp export <job_id>`, then Glob `<Packages folder>/<model_version>/**/eval.json` and Read each (ignore `tmp/`); record any missing or errored one. Then launch what is pending, one `bin/exp submit --seed N` at a time, while the guard allows: first a seed with no job yet, then a failed/canceled seed whose retry is unused. Record any refusal; a refused item stays pending for the next `job_ended`. Pilot-log entry for anything that needed fixing. |
 | `window_closed` | Record in notes anything you can no longer launch. |
 | `status_unavailable` | Record it. Launch nothing. |
@@ -58,7 +58,7 @@ Seeds 1, 2, 3. One `bin/exp submit --seed N` each. Nothing else: no other argume
 
 A wake may repeat after a crash. Check notes and `bin/exp status` first. Never submit a seed that already has a job, unless every job for it failed or was canceled and its retry is unused.
 
-Write `done` on its own line in notes once seeds 1, 2 and 3 have each been launched and nothing is pending (no unlaunched seed, no unused retry for a failed seed). Never write a line that is only "done" for any other reason.
+Write `done` on its own line in notes once seeds 4, 5 and 6 have each been launched and nothing is pending (no unlaunched seed, no unused retry for a failed seed). Never write a line that is only "done" for any other reason.
 
 ## Final
 
@@ -83,7 +83,7 @@ Needs you: nothing. (Or: one decision, in one line.)
 
 Spend: the A100-hours line from bin/exp status; N jobs (retries counted). Any job canceled?
 
-What changed this session and why: Phase 3 changes nothing, so say so.
+What changed this session and why: seeds 4, 5, 6 instead of 1, 2, 3 (the human's choice, for an independent sample). Nothing else.
 
 Anomalies: ...
 
@@ -98,7 +98,7 @@ Rules:
 1. Line 1 is the verdict in plain words with the one number that matters, taken from compare.py.
 2. "Needs you:" is always line 2, even when it says nothing.
 3. Every result names its seeds and budget. A failed or canceled run is a row with its reason, never left out. You can't see why a job was canceled; write "canceled (reason not visible to the agent)".
-4. Every change you made names its evidence. In Phase 3 you change nothing, and the report says so.
+4. Every change you made names its evidence. In Phase 3 you change nothing; the only change (the seeds) was the human's, and the report says so.
 5. The plan for the next session stays within the limits above. Anything outside them is a question under "Needs you", not a plan.
 
 ## Pilot log (`PILOT_LOG.md`)
