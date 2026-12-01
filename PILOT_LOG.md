@@ -85,3 +85,12 @@ The agent added extra shell pieces to allowed commands in the final wake. First 
 
 ### 2026-11-30 · Phase 3 · Lesson
 Inaccurate source (minor): the PROGRAM's report format says to paste compare.py's table "including its 'Runs left out' list". When no run is left out, compare.py prints no such list (JSON `"refused": []`). The report says "Runs left out: none" under the table so it's clear nothing was dropped.
+
+### 2026-12-01 · Phase 3 · Worked well
+Session 20261130-2152 (seeds 4, 5, 6, the human's choice for an independent sample): three paired jobs, all completed on the first attempt at 126 min each. Jobs 6b0e36809dc4610501bf412f (s4), 6b0e3681c9ed2edbcff2df28 (s5), 6b0e565e8a4f992f0ed444d5 (s6). Every eval.json present, error null, ONNX parity passes; compare.py JSON `"refused": []`, `"not_measured": 0` for both algorithms. No retries, no refusals, no cancellations. Verdict: "PPO better (final success ranges don't overlap: 91–97% vs 1–36%)", the same direction as session 20261130-1009 on seeds 1-3.
+
+### 2026-12-01 · Phase 3 · Lesson
+With the cap now 17.5 (was 13; see the 2026-11-30 budget entry), A100-hours are no longer what blocks a retry: settled 12.70 + ~4.33 reserved for one more job = ~17.0. The launch window is. Seed 6 could only start when the first job ended (2 at once), at "launch window: 134 min left", and finished at "launch window: 3 min left" (notes.md, job_ended wakes). A failure of seed 4 or 6 late in its run would have left no window to launch the retry. Evidence: sessions/20261130-2152/notes.md.
+
+### 2026-12-01 · Phase 3 · Lesson (repeat of the 2026-11-30 "extra shell pieces" entry)
+The agent repeated that mistake in this final wake. It ran `bin/exp status; ls <packages folder>` (ran; `ls` is not on the allowed list) and a compare.py call wrapped as `P=...; python3 -I scripts/compare.py ... ; echo "exit=$?"` (denied by the permission mode). The bare form then ran. It also ran `ls` in the worktree to look for PILOT_LOG.md (not allowed; Glob does that). The earlier lesson didn't carry over because each wake starts fresh. Suggestion for the human: put "run allowed commands exactly as written; use Glob/Read, not ls" in PROGRAM.md's "What you may touch".
